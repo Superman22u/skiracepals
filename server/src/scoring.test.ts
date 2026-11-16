@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { isBettingOpen, zurichToday } from "./dates";
-import { rankUsers, scorePick, type PickScoreRow } from "./scoring";
+import { rankPastRaces, rankUsers, scorePick, type PickScoreRow } from "./scoring";
 
 test("exact rank scores 3 and a top-5 skier in the wrong rank scores 1", () => {
   assert.equal(scorePick(1, 1), 3);
@@ -33,6 +33,23 @@ test("ranking uses points, then exact hits, and shares a tie", () => {
       ["ada", 1, 3, 1],
       ["bea", 2, 2, 0],
       ["cio", 3, 0, 0],
+    ],
+  );
+});
+
+test("a past race ranks only the bets on that race", () => {
+  const levi = row(1, "ada", 1, 1, true);
+  const other = { ...row(1, "ada", 1, 1, true), raceId: 2, place: "Gurgl", raceDate: "2026-11-21" };
+  const bea = { ...row(2, "bea", 1, 5, true), raceId: 1 };
+  const boards = rankPastRaces([levi, other, bea], [
+    { raceId: 1, place: "Levi", discipline: "SL", gender: "W", raceDate: "2026-11-14", hasResults: true },
+    { raceId: 4, place: "Levi", discipline: "SL", gender: "M", raceDate: "2026-11-15", hasResults: false },
+  ]);
+  assert.deepEqual(
+    boards.map((race) => [race.place, race.pending, race.rows.map((user) => [user.nickname, user.points])]),
+    [
+      ["Levi", false, [["ada", 3], ["bea", 1]]],
+      ["Levi", true, []],
     ],
   );
 });

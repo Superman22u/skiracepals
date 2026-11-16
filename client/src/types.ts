@@ -88,6 +88,15 @@ export type RankedRow = {
 export type RankingResponse = {
   visible: boolean;
   rows: RankedRow[];
+  races: {
+    raceId: number;
+    place: string;
+    discipline: Discipline;
+    gender: Gender;
+    raceDate: string;
+    pending: boolean;
+    rows: RankedRow[];
+  }[];
   groups: {
     id: number;
     name: string;

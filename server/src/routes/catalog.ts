@@ -12,7 +12,7 @@ import { loadGroups } from "../groups";
 import { asyncRoute, isDuplicate, readBody } from "../http";
 import { placeKey } from "../names";
 import { lastYearDetail, lastYearIndex, matchKey } from "../prior";
-import { rankUsers, scorePick } from "../scoring";
+import { rankPastRaces, rankUsers, scorePick } from "../scoring";
 import { leaderboard, myRaceScores } from "../scores";
 import { StartListError } from "../fis-live";
 import { listDueReminders } from "../reminders";
@@ -484,9 +484,35 @@ router.get(
     const groups = await loadGroups();
     const memberOf = groups.filter((group) => group.members.some((member) => member.id === user.id));
     const shown = user.isAdmin ? groups : memberOf;
+    const held = await query<
+      RowDataPacket & {
+        id: number;
+        place: string;
+        discipline: "DH" | "SG" | "GS" | "SL" | "AC";
+        gender: "W" | "M";
+        raceDate: string;
+        hasResults: number;
+      }
+    >(
+      `SELECT r.id, r.place, r.discipline, r.gender, r.race_date AS raceDate,
+              EXISTS(SELECT 1 FROM race_results x WHERE x.race_id = r.id) AS hasResults
+       FROM races r
+       ORDER BY r.race_date DESC, r.gender, FIELD(r.discipline, 'DH', 'SG', 'GS', 'SL', 'AC'), r.id`,
+    );
+    const past = held
+      .map((race) => ({
+        raceId: Number(race.id),
+        place: race.place,
+        discipline: race.discipline,
+        gender: race.gender,
+        raceDate: String(race.raceDate).slice(0, 10),
+        hasResults: Number(race.hasResults) === 1,
+      }))
+      .filter((race) => !isBettingOpen(race.raceDate));
     res.json({
       visible: true,
       rows: board.rows,
+      races: rankPastRaces(board.picks, past),
       groups: shown.map((group) => {
         const ids = new Set(group.members.map((member) => member.id));
         return {

@@ -78,6 +78,31 @@ export function rankUsers(rows: PickScoreRow[], include: { userId: number; nickn
   return list;
 }
 
+export type RaceBoard = {
+  raceId: number;
+  place: string;
+  discipline: string;
+  gender: "W" | "M";
+  raceDate: string;
+  hasResults: boolean;
+};
+
+/** One ranking per past race. Points are for that race only, and only pals who bet on it are listed. */
+export function rankPastRaces(picks: PickScoreRow[], races: RaceBoard[]): (Omit<RaceBoard, "hasResults"> & { pending: boolean; rows: RankedUser[] })[] {
+  return races.map((race) => {
+    const bets = picks.filter((pick) => pick.raceId === race.raceId).map((pick) => ({ ...pick, hasResults: true }));
+    return {
+      raceId: race.raceId,
+      place: race.place,
+      discipline: race.discipline,
+      gender: race.gender,
+      raceDate: race.raceDate,
+      pending: !race.hasResults,
+      rows: race.hasResults ? rankUsers(bets) : [],
+    };
+  });
+}
+
 export function raceScoresFor(rows: PickScoreRow[], userId: number): RaceScore[] {
   const map = new Map<number, RaceScore>();
   for (const row of rows) {

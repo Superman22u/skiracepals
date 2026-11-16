@@ -104,7 +104,7 @@ const en = {
   startListReady: "The official start list is in. Pick from these starters.",
   all: "All",
   womenAndMen: "Women and Men",
-  openOnly: "Open only",
+  currentAndOpen: "Current and open",
   fullSeason: "Full season",
   racesOpen: "{count} races still open",
   lastSeasonFis: "Last season's races and results on FIS",
@@ -132,6 +132,10 @@ const en = {
   ruleRanking: "Only pals who placed a bet are listed. A top-5 skier is 1 point. The correct rank is 3. A perfect race is 15.",
   nobodyBet: "Nobody has placed a bet yet.",
   seasonRanking: "Season ranking",
+  rankingOverall: "Overall ranking",
+  rankingRaces: "Races ranking",
+  rankingRaceRule: "Each past race lists the pals who placed a bet on it. Points are for that race only.",
+  noPastRaces: "No past races yet.",
   rankingNeedsGroup: "A group ranking is shown once you are in a group. The season ranking above is for everyone who has placed a bet.",
   groups: "Groups",
   groupsHelp: "Create a group and add pals. Only you can change or email a group you created. You can be in more than one group.",
@@ -312,7 +316,7 @@ const en = {
   helpSettings:
     "In Settings you can choose an email reminder, a WhatsApp reminder, or both, 48 hours before a race and again 24 hours before, while you still have no bet. 24 hours before, a missing bet is filled with places 1 to 5 from the previous race in the same discipline. You can change it until 09:30. From 09:30, the extra setting fills a missing bet with the five best from that race who are on the start list.",
   helpGroups:
-    "A group is optional, and you can be in more than one. Only the creator can add or remove people, delete the group, or email it. The season ranking is for everyone who has placed a bet. A group ranking lists every member, including 0 points, and only those members see it.",
+    "A group is optional, and you can be in more than one. Only the creator can add or remove people, delete the group, or email it. The season ranking is for everyone who has placed a bet. A group ranking lists every member, including 0 points, and only those members see it. Races ranking lists each past race. Open one to see who scored on that race.",
   helpComments: "Comments is one thread for everyone. New comments show up on their own. You can delete your own comment, and the administrator can delete any comment.",
   helpNews: "News is written in German and in English. Each language is shown when the site is in that language.",
 };
@@ -419,7 +423,7 @@ const de: { [K in keyof typeof en]: string } = {
   startListReady: "Die offizielle Startliste ist da. Du wählst aus diesen Startern.",
   all: "Alle",
   womenAndMen: "Frauen und Männer",
-  openOnly: "Nur offene",
+  currentAndOpen: "Aktuell und offen",
   fullSeason: "Ganze Saison",
   racesOpen: "Noch {count} Rennen offen",
   lastSeasonFis: "Rennen und Ergebnisse der letzten Saison bei der FIS",
@@ -447,6 +451,10 @@ const de: { [K in keyof typeof en]: string } = {
   ruleRanking: "In der Rangliste stehen nur Leute mit einem Tipp. Top 5 gibt 1 Punkt. Der richtige Rang gibt 3. Ein perfektes Rennen gibt 15.",
   nobodyBet: "Noch hat niemand getippt.",
   seasonRanking: "Saisonrangliste",
+  rankingOverall: "Gesamtrangliste",
+  rankingRaces: "Rennrangliste",
+  rankingRaceRule: "Jedes vergangene Rennen zeigt die Leute, die darauf getippt haben. Die Punkte gelten nur für dieses Rennen.",
+  noPastRaces: "Noch keine vergangenen Rennen.",
   rankingNeedsGroup: "Eine Gruppenrangliste siehst du, sobald du in einer Gruppe bist. Die Saisonrangliste oben ist für alle, die einen Tipp abgegeben haben.",
   groups: "Gruppen",
   groupsHelp: "Erstelle eine Gruppe und nimm Leute auf. Nur du kannst eine Gruppe ändern oder anschreiben, die du erstellt hast. Du kannst in mehreren Gruppen sein.",
@@ -628,7 +636,7 @@ const de: { [K in keyof typeof en]: string } = {
   helpSettings:
     "Unter Einstellungen kannst du eine E-Mail-Erinnerung, eine WhatsApp-Erinnerung oder beides wählen, 48 Stunden vor einem Rennen und noch einmal 24 Stunden vorher, solange kein Tipp da ist. 24 Stunden vorher wird ein fehlender Tipp mit Platz 1 bis 5 des vorherigen Rennens derselben Disziplin gefüllt. Du kannst ihn bis 9:30 Uhr ändern. Ab 9:30 Uhr füllt die zusätzliche Einstellung einen fehlenden Tipp mit den fünf Besten dieses Rennens, die auf der Startliste stehen.",
   helpGroups:
-    "Eine Gruppe ist freiwillig, und du kannst in mehreren sein. Nur wer die Gruppe erstellt hat, kann Leute aufnehmen oder entfernen, die Gruppe löschen oder eine E-Mail schicken. Die Saisonrangliste ist für alle, die einen Tipp abgegeben haben. Eine Gruppenrangliste zeigt jedes Mitglied, auch mit 0 Punkten, und nur diese Mitglieder sehen sie.",
+    "Eine Gruppe ist freiwillig, und du kannst in mehreren sein. Nur wer die Gruppe erstellt hat, kann Leute aufnehmen oder entfernen, die Gruppe löschen oder eine E-Mail schicken. Die Saisonrangliste ist für alle, die einen Tipp abgegeben haben. Eine Gruppenrangliste zeigt jedes Mitglied, auch mit 0 Punkten, und nur diese Mitglieder sehen sie. Die Rennrangliste zeigt jedes vergangene Rennen. Öffne eines, um zu sehen, wer dort Punkte hat.",
   helpComments: "Kommentare sind ein Gespräch für alle. Neue Kommentare erscheinen von selbst. Den eigenen Kommentar kannst du löschen, die Verwaltung jeden.",
   helpNews: "Neuigkeiten gibt es auf Deutsch und auf Englisch. Angezeigt wird die Sprache, die auf der Seite gewählt ist.",
 };

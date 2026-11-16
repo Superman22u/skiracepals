@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { api } from "../api";
 import { useAuth } from "../auth";
-import { formatRaceDate, lastSeasonFis, monthLabel, thisSeasonFis } from "../format";
+import { formatRaceDate, lastSeasonFis, monthLabel, thisSeasonFis, zurichToday } from "../format";
 import { useI18n } from "../i18n";
 import { MailPanel } from "./MailPanel";
 import { NewsPanel } from "./NewsPanel";
@@ -16,7 +16,7 @@ export function RacesPage() {
   const [races, setRaces] = useState<RaceSummary[] | null>(null);
   const [error, setError] = useState("");
   const [gender, setGender] = useState<Gender | "all">("all");
-  const [openOnly, setOpenOnly] = useState(true);
+  const [currentAndOpen, setCurrentAndOpen] = useState(true);
   const [betFilter, setBetFilter] = useState<"all" | "none" | "in">("all");
   const [place, setPlace] = useState("");
   const [discipline, setDiscipline] = useState<Discipline>("SL");
@@ -34,14 +34,15 @@ export function RacesPage() {
   }, []);
 
   const visible = useMemo(() => {
+    const today = zurichToday();
     return (races ?? []).filter((race) => {
       if (gender !== "all" && race.gender !== gender) return false;
-      if (openOnly && !race.bettingOpen) return false;
+      if (currentAndOpen && !race.bettingOpen && race.raceDate !== today) return false;
       if (betFilter === "none" && race.hasBet) return false;
       if (betFilter === "in" && !race.hasBet) return false;
       return true;
     });
-  }, [races, gender, openOnly, betFilter]);
+  }, [races, gender, currentAndOpen, betFilter]);
 
   const groups = useMemo(() => {
     const map = new Map<string, RaceSummary[]>();
@@ -87,8 +88,8 @@ export function RacesPage() {
         >
           {gender === "all" ? t("womenAndMen") : t(`gender_${gender}`)}
         </button>
-        <button className={openOnly ? "chip on" : "chip"} onClick={() => setOpenOnly((value) => !value)} type="button">
-          {openOnly ? t("openOnly") : t("fullSeason")}
+        <button className={currentAndOpen ? "chip on" : "chip"} onClick={() => setCurrentAndOpen((value) => !value)} type="button">
+          {currentAndOpen ? t("currentAndOpen") : t("fullSeason")}
         </button>
         <button
           className={betFilter === "all" ? "chip" : "chip on"}

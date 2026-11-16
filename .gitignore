@@ -5,3 +5,4 @@ dist
 tmp-*.js
 .mariadb
 .DS_Store
+/bin/

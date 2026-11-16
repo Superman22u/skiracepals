@@ -35,6 +35,9 @@ function titleWord(word: string): string {
   if (word.includes("'")) return word.split("'").map(titleWord).join("'");
   const lower = word.toLowerCase();
   if (particles.has(lower)) return lower;
+  if (/^mc\p{L}/iu.test(word) && word.length > 3) {
+    return "Mc" + word.charAt(2).toUpperCase() + word.slice(3).toLowerCase();
+  }
   return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
 }
 

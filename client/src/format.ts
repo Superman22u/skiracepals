@@ -21,6 +21,16 @@ export function rankLabel(position: number, lang: Lang): string {
   return ranks[position - 1] ?? String(position);
 }
 
+/** Calendar date in Europe/Zurich, as YYYY-MM-DD. */
+export function zurichToday(now = new Date()): string {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Europe/Zurich",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(now);
+}
+
 export function formatRaceDate(iso: string, lang: Lang): string {
   const [year, month, day] = iso.split("-").map(Number);
   return new Intl.DateTimeFormat(lang === "de" ? "de-DE" : "en-GB", {
