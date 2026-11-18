@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { api } from "../api";
 import { useAuth } from "../auth";
 import { formatRaceDate, lastSeasonFis, monthLabel, thisSeasonFis, zurichToday } from "../format";
+import { defaultRaceWhen, nextRaceWhen, recentRaceDates, type RaceWhen } from "../race-filter";
 import { useI18n } from "../i18n";
 import { MailPanel } from "./MailPanel";
 import { NewsPanel } from "./NewsPanel";
@@ -16,7 +17,7 @@ export function RacesPage() {
   const [races, setRaces] = useState<RaceSummary[] | null>(null);
   const [error, setError] = useState("");
   const [gender, setGender] = useState<Gender | "all">("all");
-  const [currentAndOpen, setCurrentAndOpen] = useState(true);
+  const [when, setWhen] = useState<RaceWhen | null>(null);
   const [betFilter, setBetFilter] = useState<"all" | "none" | "in">("all");
   const [place, setPlace] = useState("");
   const [discipline, setDiscipline] = useState<Discipline>("SL");
@@ -33,16 +34,22 @@ export function RacesPage() {
     load().catch((err: unknown) => setError(err instanceof Error ? err.message : "couldNotLoadRaces"));
   }, []);
 
+  const today = zurichToday();
+  const raceToday = (races ?? []).some((race) => race.raceDate === today);
+  const view = when ?? defaultRaceWhen(raceToday);
+  const recent = useMemo(() => recentRaceDates((races ?? []).map((race) => race.raceDate), today), [races, today]);
+
   const visible = useMemo(() => {
-    const today = zurichToday();
     return (races ?? []).filter((race) => {
       if (gender !== "all" && race.gender !== gender) return false;
-      if (currentAndOpen && !race.bettingOpen && race.raceDate !== today) return false;
+      if (view === "current" && !race.bettingOpen && race.raceDate !== today) return false;
+      if (view === "recent" && !race.bettingOpen && !recent.has(race.raceDate)) return false;
+      if (view === "past" && race.bettingOpen) return false;
       if (betFilter === "none" && race.hasBet) return false;
       if (betFilter === "in" && !race.hasBet) return false;
       return true;
     });
-  }, [races, gender, currentAndOpen, betFilter]);
+  }, [races, gender, view, today, recent, betFilter]);
 
   const groups = useMemo(() => {
     const map = new Map<string, RaceSummary[]>();
@@ -88,8 +95,8 @@ export function RacesPage() {
         >
           {gender === "all" ? t("womenAndMen") : t(`gender_${gender}`)}
         </button>
-        <button className={currentAndOpen ? "chip on" : "chip"} onClick={() => setCurrentAndOpen((value) => !value)} type="button">
-          {currentAndOpen ? t("currentAndOpen") : t("fullSeason")}
+        <button className={view === "full" ? "chip" : "chip on"} onClick={() => setWhen(nextRaceWhen(view, raceToday))} type="button">
+          {view === "current" ? t("currentAndOpen") : view === "recent" ? t("recentAndOpen") : view === "past" ? t("pastRaces") : t("fullSeason")}
         </button>
         <button
           className={betFilter === "all" ? "chip" : "chip on"}
