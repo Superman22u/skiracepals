@@ -13,13 +13,15 @@ type ScoreRow = RowDataPacket & {
   predicted: number;
   actual: number | null;
   hasResults: number | boolean;
+  cancelled: number | boolean;
 };
 
 export async function loadPickRows(): Promise<PickScoreRow[]> {
   const rows = await query<ScoreRow>(
     `SELECT u.id AS userId, u.nickname, r.id AS raceId, r.place, r.discipline, r.gender,
             r.race_date AS raceDate, bp.position AS predicted, rr.position AS actual,
-            EXISTS(SELECT 1 FROM race_results x WHERE x.race_id = r.id) AS hasResults
+            r.cancelled AS cancelled,
+            EXISTS(SELECT 1 FROM race_results x WHERE x.race_id = r.id) AND r.cancelled = 0 AS hasResults
      FROM bets b
      JOIN users u ON u.id = b.user_id
      JOIN races r ON r.id = b.race_id
@@ -37,6 +39,7 @@ export async function loadPickRows(): Promise<PickScoreRow[]> {
     predicted: Number(row.predicted),
     actual: row.actual == null ? null : Number(row.actual),
     hasResults: Number(row.hasResults) === 1,
+    cancelled: Number(row.cancelled) === 1,
   }));
 }
 

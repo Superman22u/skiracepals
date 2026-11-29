@@ -133,8 +133,12 @@ export function RacesPage() {
                   {race.hasStartList ? <p className="meta">{t("startListIn")}</p> : null}
                 </div>
                 <div className="race-side">
-                  <span className={race.hasResults ? "pill scored" : race.bettingOpen ? "pill open" : "pill closed"}>
-                    {race.hasResults ? t("result") : race.bettingOpen ? t("open") : t("closed")}
+                  <span
+                    className={
+                      race.cancelled ? "pill cancelled" : race.hasResults ? "pill scored" : race.bettingOpen ? "pill open" : "pill closed"
+                    }
+                  >
+                    {race.cancelled ? t("cancelled") : race.hasResults ? t("result") : race.bettingOpen ? t("open") : t("closed")}
                   </span>
                   <strong>
                     {race.points != null ? t("pointsShort", { points: race.points }) : race.hasBet ? t("betIn") : t("noBet")}

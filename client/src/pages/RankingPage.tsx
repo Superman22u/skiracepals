@@ -63,7 +63,9 @@ export function RankingPage() {
                       {t(`discipline_${race.discipline}`)} · {t(`gender_${race.gender}`)} · {formatRaceDate(race.raceDate, lang)}
                     </p>
                   </div>
-                  <strong>{race.pending ? t("pending") : t("pointsShort", { points: race.points })}</strong>
+                  <strong>
+                    {race.cancelled ? t("cancelled") : race.pending ? t("pending") : t("pointsShort", { points: race.points })}
+                  </strong>
                 </Link>
               ))}
             </section>
@@ -93,7 +95,9 @@ export function RankingPage() {
                   </span>
                 </button>
                 {open ? (
-                  race.pending ? (
+                  race.cancelled ? (
+                    <p className="card empty">{t("raceCancelled")}</p>
+                  ) : race.pending ? (
                     <p className="card empty">{t("waitingResult")}</p>
                   ) : race.rows.length === 0 ? (
                     <p className="card empty">{t("nobodyBet")}</p>

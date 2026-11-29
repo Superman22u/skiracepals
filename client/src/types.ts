@@ -20,6 +20,7 @@ export type RaceSummary = {
   hasBet: boolean;
   due: boolean;
   hasStartList: boolean;
+  cancelled: boolean;
   hasResults: boolean;
   points: number | null;
   lastYearUrl: string | null;
@@ -44,6 +45,7 @@ export type RaceDetail = {
   fisRaceId: number | null;
   hasStartList: boolean;
   bettingOpen: boolean;
+  cancelled: boolean;
   hasResults: boolean;
   filled: "player" | "day-before" | "after-close" | null;
   points: number | null;
@@ -95,6 +97,7 @@ export type RankingResponse = {
     gender: Gender;
     raceDate: string;
     pending: boolean;
+    cancelled: boolean;
     rows: RankedRow[];
   }[];
   groups: {
@@ -111,5 +114,6 @@ export type RankingResponse = {
     raceDate: string;
     points: number;
     pending: boolean;
+    cancelled: boolean;
   }[];
 };

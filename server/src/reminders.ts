@@ -55,7 +55,7 @@ export async function listDueReminders(adminId: number, now = new Date()): Promi
   const races = await query<RaceRow>(
     `SELECT id, place, discipline, gender, race_date AS raceDate
      FROM races
-     WHERE race_date >= ? AND race_date <= ?
+     WHERE cancelled = 0 AND race_date >= ? AND race_date <= ?
      ORDER BY race_date, gender, id`,
     [today, addCalendarDays(today, 2)],
   );

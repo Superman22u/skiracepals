@@ -161,6 +161,7 @@ button.card.race.on { background: #e5f6ee; border-color: #1f7a4d; }
 }
 .pill.open, .chip.on { background: #e5f6ee; color: var(--pine); }
 .pill.closed { background: #e7eeef; color: var(--muted); }
+.pill.cancelled { background: #fde8e4; color: var(--red); }
 .pill.scored { background: #fff1cc; color: var(--gold); }
 .chip { background: white; color: var(--ink); border: 1px solid var(--line); }
 .filters { display: flex; flex-wrap: wrap; gap: 8px; }

@@ -113,6 +113,7 @@ type RaceRow = RowDataPacket & {
   hasBet: number;
   resultCount: number;
   startCount: number;
+  cancelled: number;
 };
 
 type SkierSlot = {
@@ -160,7 +161,7 @@ router.get(
     const user = (req as AuthedRequest).user;
     await fillDueBets();
     const races = await query<RaceRow>(
-      `SELECT r.id, r.place, r.discipline, r.gender, r.race_date AS raceDate,
+      `SELECT r.id, r.place, r.discipline, r.gender, r.race_date AS raceDate, r.cancelled AS cancelled,
               (SELECT COUNT(*) FROM bets b WHERE b.race_id = r.id AND b.user_id = ?) AS hasBet,
               (SELECT COUNT(*) FROM race_results rr WHERE rr.race_id = r.id) AS resultCount,
               (SELECT COUNT(*) FROM race_starters rs WHERE rs.race_id = r.id) AS startCount
@@ -188,8 +189,9 @@ router.get(
     res.json(
       races.map((race) => {
         const raceDate = String(race.raceDate).slice(0, 10);
-        const bettingOpen = isBettingOpen(raceDate);
-        const hasResults = Number(race.resultCount) > 0 && !bettingOpen;
+        const cancelled = Number(race.cancelled) === 1;
+        const bettingOpen = isBettingOpen(raceDate) && !cancelled;
+        const hasResults = Number(race.resultCount) > 0 && !bettingOpen && !cancelled;
         const mine = byRace.get(Number(race.id)) ?? [];
         const points =
           hasResults && mine.length > 0 ? mine.reduce((sum, pick) => sum + scorePick(pick.predicted, pick.actual), 0) : null;
@@ -202,8 +204,9 @@ router.get(
           raceDate,
           bettingOpen,
           hasBet: Number(race.hasBet) > 0,
-          due: isBetDue(raceDate, Number(race.hasBet) > 0),
+          due: !cancelled && isBetDue(raceDate, Number(race.hasBet) > 0),
           hasStartList: Number(race.startCount) > 0,
+          cancelled,
           hasResults,
           points,
           lastYearUrl: lastYear?.url ?? null,
@@ -221,6 +224,7 @@ router.get(
     const user = (req as AuthedRequest).user;
     const races = await query<RowDataPacket & RaceRow>(
       `SELECT id, place, discipline, gender, race_date AS raceDate, fis_race_id AS fisRaceId,
+              cancelled AS cancelled,
               (SELECT COUNT(*) FROM race_results rr WHERE rr.race_id = races.id) AS resultCount,
               (SELECT COUNT(*) FROM race_starters rs WHERE rs.race_id = races.id) AS startCount
        FROM races WHERE id = ?`,
@@ -232,7 +236,8 @@ router.get(
       return;
     }
     const raceDate = String(race.raceDate).slice(0, 10);
-    const bettingOpen = isBettingOpen(raceDate);
+    const cancelled = Number(race.cancelled) === 1;
+    const bettingOpen = isBettingOpen(raceDate) && !cancelled;
     await fillDueBets();
     const picks = await query<RowDataPacket & SkierSlot & { filled: "player" | "day-before" | "after-close" }>(
       `SELECT b.filled, bp.position, s.id AS skierId, s.name, s.nation
@@ -294,7 +299,7 @@ router.get(
         ).map((person) => person.nickname)
       : null;
     const showResults = user.isAdmin || !bettingOpen;
-    const scored = !bettingOpen && storedResults.length > 0;
+    const scored = !bettingOpen && !cancelled && storedResults.length > 0;
     const actualBySkier = new Map(storedResults.map((result) => [Number(result.skierId), Number(result.position)]));
     const ranking = await loadDisciplineStandings(race.gender, race.discipline);
     res.json({
@@ -306,6 +311,7 @@ router.get(
       fisRaceId: race.fisRaceId == null ? null : Number(race.fisRaceId),
       hasStartList: Number(race.startCount) > 0,
       bettingOpen,
+      cancelled,
       hasResults: scored,
       filled: picks[0]?.filled ?? null,
       points: scored
@@ -492,10 +498,11 @@ router.get(
         gender: "W" | "M";
         raceDate: string;
         hasResults: number;
+        cancelled: number;
       }
     >(
-      `SELECT r.id, r.place, r.discipline, r.gender, r.race_date AS raceDate,
-              EXISTS(SELECT 1 FROM race_results x WHERE x.race_id = r.id) AS hasResults
+      `SELECT r.id, r.place, r.discipline, r.gender, r.race_date AS raceDate, r.cancelled AS cancelled,
+              EXISTS(SELECT 1 FROM race_results x WHERE x.race_id = r.id) AND r.cancelled = 0 AS hasResults
        FROM races r
        ORDER BY r.race_date DESC, r.gender, FIELD(r.discipline, 'DH', 'SG', 'GS', 'SL', 'AC'), r.id`,
     );
@@ -507,6 +514,7 @@ router.get(
         gender: race.gender,
         raceDate: String(race.raceDate).slice(0, 10),
         hasResults: Number(race.hasResults) === 1,
+        cancelled: Number(race.cancelled) === 1,
       }))
       .filter((race) => !isBettingOpen(race.raceDate));
     res.json({
@@ -744,7 +752,7 @@ router.get(
     const races = await query<RowDataPacket & { id: number; place: string; discipline: string; gender: "W" | "M"; raceDate: string }>(
       `SELECT id, place, discipline, gender, race_date AS raceDate
        FROM races
-       WHERE race_date > ? AND race_date <= ?
+       WHERE cancelled = 0 AND race_date > ? AND race_date <= ?
        ORDER BY race_date, gender, FIELD(discipline, 'DH', 'SG', 'GS', 'SL', 'AC'), id`,
       [today, until],
     );
@@ -1008,11 +1016,34 @@ router.put(
     }
     await withTx(async (conn) => {
       await conn.query("DELETE FROM race_results WHERE race_id = ?", [id]);
+      if (finishes.length > 0) await conn.query("UPDATE races SET cancelled = 0 WHERE id = ?", [id]);
       if (finishes.length === 0) return;
       await conn.query(
         `INSERT INTO race_results (race_id, skier_id, position) VALUES ${finishes.map(() => "(?, ?, ?)").join(",")}`,
         finishes.flatMap((finish) => [id, finish.skierId, finish.position]),
       );
+    });
+    res.status(204).end();
+  }),
+);
+
+const cancelledSchema = z.object({ cancelled: z.boolean() });
+
+router.put(
+  "/admin/races/:id/cancelled",
+  requireAdmin,
+  asyncRoute(async (req, res) => {
+    const body = readBody(cancelledSchema, req.body, res);
+    if (!body) return;
+    const id = raceId(req);
+    const races = await query<RowDataPacket>("SELECT id FROM races WHERE id = ?", [id]);
+    if (races.length === 0) {
+      res.status(404).json({ error: "Race not found" });
+      return;
+    }
+    await withTx(async (conn) => {
+      await conn.query("UPDATE races SET cancelled = ? WHERE id = ?", [body.cancelled ? 1 : 0, id]);
+      if (body.cancelled) await conn.query("DELETE FROM race_results WHERE race_id = ?", [id]);
     });
     res.status(204).end();
   }),

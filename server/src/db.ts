@@ -189,6 +189,7 @@ export async function migrate(): Promise<void> {
     "filled",
     "filled ENUM('player','day-before','after-close') NOT NULL DEFAULT 'player'",
   );
+  await ensureColumn("races", "cancelled", "cancelled TINYINT(1) NOT NULL DEFAULT 0");
 }
 
 async function ensureColumn(table: string, column: string, definition: string): Promise<void> {

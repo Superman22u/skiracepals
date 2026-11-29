@@ -142,6 +142,24 @@ export function RacePage() {
     }
   }
 
+  async function saveCancelled(cancelled: boolean) {
+    setBusy(true);
+    setNotice("");
+    setError("");
+    try {
+      await api(`/api/admin/races/${id}/cancelled`, {
+        method: "PUT",
+        body: JSON.stringify({ cancelled }),
+      });
+      setNotice(cancelled ? "raceCancelledSaved" : "raceRestored");
+      await load();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "couldNotSaveResult");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function saveRace(event: FormEvent) {
     event.preventDefault();
     setBusy(true);
@@ -250,8 +268,8 @@ export function RacePage() {
         <p className="meta">
           {t(`discipline_${race.discipline}`)} · {t(`gender_${race.gender}`)}
         </p>
-        <p className={race.bettingOpen ? "pill open" : "pill closed"}>
-          {race.bettingOpen ? t("bettingOpen") : t("bettingClosed")}
+        <p className={race.cancelled ? "pill cancelled" : race.bettingOpen ? "pill open" : "pill closed"}>
+          {race.cancelled ? t("cancelled") : race.bettingOpen ? t("bettingOpen") : t("bettingClosed")}
         </p>
         {race.hasStartList ? <p className="rule">{t("startListReady")}</p> : null}
         {race.points != null && race.picks.length === 0 ? (
@@ -403,7 +421,7 @@ export function RacePage() {
                 <strong>{pick.name}</strong>
                 <em>{pick.nation}</em>
                 {pick.onStartList ? null : <small>{t("notOnStartList")}</small>}
-                <small>{t("waitingResult")}</small>
+                <small>{race.cancelled ? t("raceCancelled") : t("waitingResult")}</small>
               </span>
               {pick.points != null ? <b>{pick.points}</b> : null}
             </div>
@@ -483,6 +501,10 @@ export function RacePage() {
             <button className="ghost" type="button" disabled={busy} onClick={() => saveResults([])}>
               {t("clearResult")}
             </button>
+            <button className="ghost" type="button" disabled={busy} onClick={() => saveCancelled(!race.cancelled)}>
+              {race.cancelled ? t("undoCancelled") : t("cancelRace")}
+            </button>
+            {race.cancelled ? <p className="note">{t("raceCancelled")}</p> : null}
           </div>
           <form className="card form" onSubmit={saveRace}>
             <h3>{t("editRace")}</h3>

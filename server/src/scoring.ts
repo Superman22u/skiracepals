@@ -20,6 +20,7 @@ export type PickScoreRow = {
   predicted: number;
   actual: number | null;
   hasResults: boolean;
+  cancelled?: boolean;
 };
 
 export type RankedUser = {
@@ -39,6 +40,7 @@ export type RaceScore = {
   raceDate: string;
   points: number;
   pending: boolean;
+  cancelled: boolean;
 };
 
 export function rankUsers(rows: PickScoreRow[], include: { userId: number; nickname: string }[] = []): RankedUser[] {
@@ -85,6 +87,7 @@ export type RaceBoard = {
   gender: "W" | "M";
   raceDate: string;
   hasResults: boolean;
+  cancelled?: boolean;
 };
 
 /** One ranking per past race. Points are for that race only, and only pals who bet on it are listed. */
@@ -97,8 +100,9 @@ export function rankPastRaces(picks: PickScoreRow[], races: RaceBoard[]): (Omit<
       discipline: race.discipline,
       gender: race.gender,
       raceDate: race.raceDate,
-      pending: !race.hasResults,
-      rows: race.hasResults ? rankUsers(bets) : [],
+      pending: !race.hasResults && !race.cancelled,
+      cancelled: race.cancelled === true,
+      rows: race.hasResults && !race.cancelled ? rankUsers(bets) : [],
     };
   });
 }
@@ -116,11 +120,12 @@ export function raceScoresFor(rows: PickScoreRow[], userId: number): RaceScore[]
         gender: row.gender,
         raceDate: row.raceDate,
         points: 0,
-        pending: !row.hasResults,
+        pending: !row.hasResults && !row.cancelled,
+        cancelled: row.cancelled === true,
       };
       map.set(row.raceId, race);
     }
-    if (row.hasResults) race.points += scorePick(row.predicted, row.actual);
+    if (row.hasResults && !row.cancelled) race.points += scorePick(row.predicted, row.actual);
   }
   return [...map.values()].sort((a, b) => a.raceDate.localeCompare(b.raceDate) || a.raceId - b.raceId);
 }

@@ -54,6 +54,16 @@ test("a past race ranks only the bets on that race", () => {
   );
 });
 
+test("a cancelled race has no ranking and no points", () => {
+  const boards = rankPastRaces(
+    [row(1, "ada", 1, 1, true)],
+    [{ raceId: 1, place: "Levi", discipline: "SL", gender: "W", raceDate: "2026-11-14", hasResults: true, cancelled: true }],
+  );
+  assert.equal(boards[0].cancelled, true);
+  assert.equal(boards[0].pending, false);
+  assert.deepEqual(boards[0].rows, []);
+});
+
 test("a group member with no bet is still ranked", () => {
   const ranked = rankUsers(
     [row(1, "ada", 1, 1, true)],

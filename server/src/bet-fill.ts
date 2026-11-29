@@ -44,7 +44,7 @@ export async function fillDueBets(now = new Date()): Promise<void> {
   const races = await query<RaceRow>(
     `SELECT id, discipline, gender, race_date AS raceDate
      FROM races
-     WHERE race_date >= ? AND race_date <= ?`,
+     WHERE cancelled = 0 AND race_date >= ? AND race_date <= ?`,
     [today, addCalendarDays(today, 1)],
   );
   for (const race of races) {
@@ -87,7 +87,7 @@ async function previousFinishes(
 ): Promise<Finish[]> {
   const previous = await query<RowDataPacket & { id: number }>(
     `SELECT id FROM races
-     WHERE gender = ? AND discipline = ? AND race_date < ? AND id <> ?
+     WHERE gender = ? AND discipline = ? AND race_date < ? AND id <> ? AND cancelled = 0
        AND EXISTS (SELECT 1 FROM race_results rr WHERE rr.race_id = races.id AND rr.position BETWEEN 1 AND 5)
      ORDER BY race_date DESC, id DESC
      LIMIT 1`,
