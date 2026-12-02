@@ -269,7 +269,7 @@ export function RacePage() {
           {t(`discipline_${race.discipline}`)} · {t(`gender_${race.gender}`)}
         </p>
         <p className={race.cancelled ? "pill cancelled" : race.bettingOpen ? "pill open" : "pill closed"}>
-          {race.cancelled ? t("cancelled") : race.bettingOpen ? t("bettingOpen") : t("bettingClosed")}
+          {race.cancelled ? t("cancelled") : race.bettingOpen ? t("bettingOpen", { time: race.closesAt }) : t("bettingClosed")}
         </p>
         {race.hasStartList ? <p className="rule">{t("startListReady")}</p> : null}
         {race.points != null && race.picks.length === 0 ? (
@@ -297,7 +297,7 @@ export function RacePage() {
           </a>
         ) : null}
       </div>
-      {notice ? <p className="note">{t(notice, { name: noticeName, count: noticeName })}</p> : null}
+      {notice ? <p className="note">{t(notice, { name: noticeName, count: noticeName, time: race.closesAt })}</p> : null}
       {error ? <p className="alert">{t(error)}</p> : null}
 
       {race.hasResults && race.picks.length > 0 ? (
@@ -367,7 +367,7 @@ export function RacePage() {
                 .map((pick) => pick.name)
                 .join(", "),
             })}
-            {race.bettingOpen ? ` ${t("betOffListChange")}` : ""}
+            {race.bettingOpen ? ` ${t("betOffListChange", { time: race.closesAt })}` : ""}
           </p>
         ) : null}
         {race.bettingOpen ? (

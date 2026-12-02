@@ -71,7 +71,7 @@ export async function listDueReminders(adminId: number, now = new Date()): Promi
     const open = (wanted: boolean, hours: 24 | 48) =>
       races.filter(
         (race) =>
-          wanted && isRemindHours(String(race.raceDate).slice(0, 10), hours, now) && !betted.has(`${user.id}:${race.id}`),
+          wanted && isRemindHours(String(race.raceDate).slice(0, 10), hours, now, race.place) && !betted.has(`${user.id}:${race.id}`),
       );
     const line = (race: RaceRow): ReminderRace => ({
       place: race.place,

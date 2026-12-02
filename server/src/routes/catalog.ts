@@ -5,7 +5,7 @@ import type { AuthedRequest } from "../auth";
 import { requireAdmin, requireUser } from "../auth";
 import { listActivity, recordActivity } from "../activity";
 import { fillDueBets } from "../bet-fill";
-import { addCalendarDays, isBetDue, isBettingOpen, zurichToday } from "../dates";
+import { addCalendarDays, closesAtLabel, isBetDue, isBettingOpen, zurichToday } from "../dates";
 import { rankField } from "../discipline-rank";
 import { pool, query, withTx } from "../db";
 import { loadGroups } from "../groups";
@@ -190,7 +190,7 @@ router.get(
       races.map((race) => {
         const raceDate = String(race.raceDate).slice(0, 10);
         const cancelled = Number(race.cancelled) === 1;
-        const bettingOpen = isBettingOpen(raceDate) && !cancelled;
+        const bettingOpen = isBettingOpen(raceDate, new Date(), race.place) && !cancelled;
         const hasResults = Number(race.resultCount) > 0 && !bettingOpen && !cancelled;
         const mine = byRace.get(Number(race.id)) ?? [];
         const points =
@@ -204,10 +204,11 @@ router.get(
           raceDate,
           bettingOpen,
           hasBet: Number(race.hasBet) > 0,
-          due: !cancelled && isBetDue(raceDate, Number(race.hasBet) > 0),
+          due: !cancelled && isBetDue(raceDate, Number(race.hasBet) > 0, new Date(), race.place),
           hasStartList: Number(race.startCount) > 0,
           cancelled,
           hasResults,
+          closesAt: closesAtLabel(raceDate, race.place),
           points,
           lastYearUrl: lastYear?.url ?? null,
           lastYearWinner: lastYear?.winner ?? null,
@@ -237,7 +238,7 @@ router.get(
     }
     const raceDate = String(race.raceDate).slice(0, 10);
     const cancelled = Number(race.cancelled) === 1;
-    const bettingOpen = isBettingOpen(raceDate) && !cancelled;
+    const bettingOpen = isBettingOpen(raceDate, new Date(), race.place) && !cancelled;
     await fillDueBets();
     const picks = await query<RowDataPacket & SkierSlot & { filled: "player" | "day-before" | "after-close" }>(
       `SELECT b.filled, bp.position, s.id AS skierId, s.name, s.nation
@@ -312,6 +313,7 @@ router.get(
       hasStartList: Number(race.startCount) > 0,
       bettingOpen,
       cancelled,
+      closesAt: closesAtLabel(raceDate, race.place),
       hasResults: scored,
       filled: picks[0]?.filled ?? null,
       points: scored
@@ -371,8 +373,8 @@ router.put(
       res.status(404).json({ error: "Race not found" });
       return;
     }
-    if (!isBettingOpen(String(race.raceDate).slice(0, 10))) {
-      res.status(403).json({ error: "Betting closes at 09:30 on race day, Europe/Zurich" });
+    if (!isBettingOpen(String(race.raceDate).slice(0, 10), new Date(), race.place)) {
+      res.status(403).json({ error: "Betting has closed for this race" });
       return;
     }
     const ids = body.picks.map((pick) => pick.skierId);
@@ -516,7 +518,7 @@ router.get(
         hasResults: Number(race.hasResults) === 1,
         cancelled: Number(race.cancelled) === 1,
       }))
-      .filter((race) => !isBettingOpen(race.raceDate));
+      .filter((race) => !isBettingOpen(race.raceDate, new Date(), race.place));
     res.json({
       visible: true,
       rows: board.rows,

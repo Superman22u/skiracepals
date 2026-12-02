@@ -22,6 +22,7 @@ export type RaceSummary = {
   hasStartList: boolean;
   cancelled: boolean;
   hasResults: boolean;
+  closesAt: string;
   points: number | null;
   lastYearUrl: string | null;
   lastYearWinner: string | null;
@@ -47,6 +48,7 @@ export type RaceDetail = {
   bettingOpen: boolean;
   cancelled: boolean;
   hasResults: boolean;
+  closesAt: string;
   filled: "player" | "day-before" | "after-close" | null;
   points: number | null;
   picks: {

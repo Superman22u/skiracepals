@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { addCalendarDays, isAfterCloseFill, isBetDue, isBettingOpen, isDayBeforeFill, isRemindHours, isReminderWindow, zurichInstant } from "./dates";
+import { addCalendarDays, bettingClosesAt, closesAtLabel, isAfterCloseFill, isBetDue, isBettingOpen, isDayBeforeFill, isRemindHours, isReminderWindow, zurichInstant } from "./dates";
 
 test("betting closes at 09:30 Zurich on race day, including in summer time", () => {
   assert.equal(isBettingOpen("2026-07-15", new Date("2026-07-15T07:29:00Z")), true);
@@ -43,6 +43,28 @@ test("the 48-hour reminder ends when the 24-hour reminder starts", () => {
   assert.equal(isRemindHours("2026-10-28", 24, at48), false);
   assert.equal(isRemindHours("2026-10-28", 48, at24), false);
   assert.equal(isRemindHours("2026-10-28", 24, at24), true);
+});
+
+test("an American race stays open until 09:30 in that timezone", () => {
+  assert.equal(bettingClosesAt("2026-12-04", "Copper Mountain, CO").toISOString(), "2026-12-04T16:30:00.000Z");
+  assert.equal(closesAtLabel("2026-12-04", "Copper Mountain, CO"), "17:30");
+  assert.equal(isBettingOpen("2026-12-04", new Date("2026-12-04T08:30:00Z"), "Copper Mountain, CO"), true);
+  assert.equal(isBettingOpen("2026-12-04", new Date("2026-12-04T16:29:00Z"), "Beaver Creek"), true);
+  assert.equal(isBettingOpen("2026-12-04", new Date("2026-12-04T16:30:00Z"), "Beaver Creek"), false);
+  assert.equal(isAfterCloseFill("2026-12-04", new Date("2026-12-04T08:30:00Z"), "Copper Mountain"), false);
+  assert.equal(isAfterCloseFill("2026-12-04", new Date("2026-12-04T16:30:00Z"), "Copper Mountain"), true);
+  assert.equal(bettingClosesAt("2026-11-28", "Killington").toISOString(), "2026-11-28T14:30:00.000Z");
+  assert.equal(bettingClosesAt("2026-11-28", "Tremblant").toISOString(), "2026-11-28T14:30:00.000Z");
+  assert.equal(bettingClosesAt("2027-03-21", "Sun Valley").toISOString(), "2027-03-21T15:30:00.000Z");
+});
+
+test("an overseas place with no known timezone closes seven hours after Zurich", () => {
+  const europe = bettingClosesAt("2026-12-04", "Levi");
+  const overseas = bettingClosesAt("2026-12-04", "Mystery Resort, USA");
+  assert.equal(europe.toISOString(), "2026-12-04T08:30:00.000Z");
+  assert.equal(overseas.getTime() - europe.getTime(), 7 * 60 * 60 * 1000);
+  assert.equal(closesAtLabel("2026-12-04", "Sapporo, Japan"), "16:30");
+  assert.equal(closesAtLabel("2026-12-04", "Soelden"), "09:30");
 });
 
 test("a reminder covers the next two days, and not race day", () => {

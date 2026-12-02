@@ -33,6 +33,7 @@ export function topFiveOnStartList(finishes: Finish[], starterIds: number[]): nu
 
 type RaceRow = RowDataPacket & {
   id: number;
+  place: string;
   discipline: string;
   gender: "W" | "M";
   raceDate: string;
@@ -42,15 +43,15 @@ type RaceRow = RowDataPacket & {
 export async function fillDueBets(now = new Date()): Promise<void> {
   const today = zurichToday(now);
   const races = await query<RaceRow>(
-    `SELECT id, discipline, gender, race_date AS raceDate
+    `SELECT id, place, discipline, gender, race_date AS raceDate
      FROM races
      WHERE cancelled = 0 AND race_date >= ? AND race_date <= ?`,
     [today, addCalendarDays(today, 1)],
   );
   for (const race of races) {
     const raceDate = String(race.raceDate).slice(0, 10);
-    const dayBefore = isDayBeforeFill(raceDate, now);
-    const afterClose = isAfterCloseFill(raceDate, now);
+    const dayBefore = isDayBeforeFill(raceDate, now, race.place);
+    const afterClose = isAfterCloseFill(raceDate, now, race.place);
     if (!dayBefore && !afterClose) continue;
     const finishes = await previousFinishes(race.id, race.discipline, race.gender, raceDate);
     if (finishes.length === 0) continue;
