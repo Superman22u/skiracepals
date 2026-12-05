@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { StartListError } from "./fis-live";
-import { fisStartListPdfUrl, linesFromPdfItems, parseFisResultsPage, parseFisStartListLines } from "./fis-results";
+import { fisStartListPdfUrl, linesFromPdfItems, parseFisResultsPage, parseFisStartListLines, startListFromPage } from "./fis-results";
 
 const page = `
 <div class="event-header__kind">Women's Giant Slalom</div>
@@ -104,6 +104,26 @@ test("a pdf row keeps bib order and the printed name", () => {
     { name: "Juan del Campo Hernandez", nation: "ESP" },
     { name: "A J Hurt", nation: "USA" },
   ]);
+});
+
+test("a short table on the page gives way to the downloaded start list", () => {
+  const html = `
+<div class="event-header__kind">Men's Super G</div>
+<h3>start list</h3>
+<div class="table-row"><div class="athlete-name">MOELLER Fredrik</div><span class="country__name-short">NOR</span></div>
+<div data-link="https://www.fis-ski.com/DB/v2/download/competition-attachment/list.pdf" data-ga-download="Start List"></div>
+<div data-link="https://www.fis-ski.com/DB/v2/download/competition-attachment/extended.pdf" data-ga-download="Extended start list"></div>
+`;
+  const list = startListFromPage(html, [
+    "1 422707 MOELLER Fredrik 2000 NOR",
+    "2 6290845 BOSCA Guglielmo 1993 ITA",
+  ]);
+  assert.equal(list.discipline, "SG");
+  assert.deepEqual(list.starters, [
+    { name: "Fredrik Moeller", nation: "NOR" },
+    { name: "Guglielmo Bosca", nation: "ITA" },
+  ]);
+  assert.equal(startListFromPage(html, null).starters.length, 1);
 });
 
 test("a start list with a missing bib is rejected", () => {

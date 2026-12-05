@@ -83,19 +83,33 @@ export function linesFromPdfItems(items: PdfTextItem[]): string[] {
     );
 }
 
+/** The downloaded start list is the full field. The table on the page is only the fallback. */
+export function startListFromPage(html: string, pdfLines: string[] | null): FisDraw {
+  if (pdfLines) {
+    try {
+      const starters = parseFisStartListLines(pdfLines);
+      const kind = html.match(/class="event-header__kind">\s*([^<]+?)\s*</)?.[1] ?? "";
+      return { gender: fieldGender(kind), discipline: fieldDiscipline(kind), starters };
+    } catch (error) {
+      if (!(error instanceof StartListError)) throw error;
+    }
+  }
+  return parseFisResultsPage(html);
+}
+
 export async function fetchFisStartList(fisRaceId: number): Promise<FisDraw> {
   if (!Number.isInteger(fisRaceId) || fisRaceId <= 0) throw new StartListError("This race has no FIS race id");
   const html = await fetchRacePage(fisRaceId);
-  try {
-    return parseFisResultsPage(html);
-  } catch (error) {
-    if (!(error instanceof StartListError)) throw error;
-    const pdfUrl = fisStartListPdfUrl(html);
-    if (!pdfUrl) throw error;
-    const starters = await parseFisStartListPdf(await fetchPdf(pdfUrl));
-    const kind = html.match(/class="event-header__kind">\s*([^<]+?)\s*</)?.[1] ?? "";
-    return { gender: fieldGender(kind), discipline: fieldDiscipline(kind), starters };
+  let pdfLines: string[] | null = null;
+  const pdfUrl = fisStartListPdfUrl(html);
+  if (pdfUrl) {
+    try {
+      pdfLines = await linesFromPdf(await fetchPdf(pdfUrl));
+    } catch (error) {
+      if (!(error instanceof StartListError)) throw error;
+    }
   }
+  return startListFromPage(html, pdfLines);
 }
 
 async function fetchRacePage(fisRaceId: number): Promise<string> {
@@ -136,7 +150,7 @@ async function fetchPdf(url: string): Promise<Uint8Array> {
   return bytes;
 }
 
-async function parseFisStartListPdf(data: Uint8Array): Promise<DrawnStarter[]> {
+async function linesFromPdf(data: Uint8Array): Promise<string[]> {
   const document = await getDocument({ data }).promise;
   const lines: string[] = [];
   for (let number = 1; number <= document.numPages; number += 1) {
@@ -149,7 +163,7 @@ async function parseFisStartListPdf(data: Uint8Array): Promise<DrawnStarter[]> {
     );
     lines.push(...linesFromPdfItems(items));
   }
-  return parseFisStartListLines(lines);
+  return lines;
 }
 
 function isGivenName(token: string): boolean {

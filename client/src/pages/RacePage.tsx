@@ -272,6 +272,22 @@ export function RacePage() {
           {race.cancelled ? t("cancelled") : race.bettingOpen ? t("bettingOpen", { time: race.closesAt }) : t("bettingClosed")}
         </p>
         {race.hasStartList ? <p className="rule">{t("startListReady")}</p> : null}
+        {race.starters.length > 0 ? (
+          <details className="start-list">
+            <summary>{t("startListCount", { count: race.starters.length })}</summary>
+            <ol>
+              {race.starters.map((starter) => (
+                <li key={starter.startOrder}>
+                  <b>{starter.startOrder}</b>
+                  <span>
+                    <strong>{starter.name}</strong>
+                    <em>{starter.nation}</em>
+                  </span>
+                </li>
+              ))}
+            </ol>
+          </details>
+        ) : null}
         {race.points != null && race.picks.length === 0 ? (
           <p className="big-points">{t("pointsShort", { points: race.points })}</p>
         ) : null}
@@ -619,15 +635,23 @@ export function RacePage() {
             />
             <p className="muted">{t("sheetHelp")}</p>
             <ul className="skier-list">
-              {filtered.slice(0, 40).map((skier) => (
+              {filtered.map((skier) => (
                 <li key={skier.id}>
                   <button type="button" onClick={() => choose(skier)}>
-                    {skier.rank != null ? <b className="rank-no">{skier.rank}</b> : <b className="rank-no quiet">–</b>}
+                    {skier.startOrder != null ? (
+                      <b className="rank-no">{skier.startOrder}</b>
+                    ) : skier.rank != null ? (
+                      <b className="rank-no">{skier.rank}</b>
+                    ) : (
+                      <b className="rank-no quiet">–</b>
+                    )}
                     <span>
                       <strong>{skier.name}</strong>
                       <em>
                         {skier.nation}
-                        {skier.rankNote ? ` · ${skier.rankNote === "last season" ? t("lastSeason") : t("thisSeason")}` : ""}
+                        {skier.rank != null && skier.rankNote
+                          ? ` · ${skier.rank} ${skier.rankNote === "last season" ? t("lastSeason") : t("thisSeason")}`
+                          : ""}
                       </em>
                     </span>
                   </button>

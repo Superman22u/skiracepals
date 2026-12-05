@@ -35,6 +35,7 @@ export type Skier = {
   gender: Gender;
   rank?: number | null;
   rankNote?: "this season" | "last season" | null;
+  startOrder?: number | null;
 };
 
 export type RaceDetail = {
@@ -45,6 +46,7 @@ export type RaceDetail = {
   raceDate: string;
   fisRaceId: number | null;
   hasStartList: boolean;
+  starters: { skierId: number; name: string; nation: string; startOrder: number }[];
   bettingOpen: boolean;
   cancelled: boolean;
   hasResults: boolean;

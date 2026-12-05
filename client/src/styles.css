@@ -461,6 +461,20 @@ small { color: var(--muted); }
 .sheet-head { display: flex; justify-content: space-between; align-items: center; }
 .sheet-head button { border: 0; background: transparent; font-weight: 700; color: var(--lake); }
 .skier-list { list-style: none; margin: 0; padding: 0; overflow: auto; display: flex; flex-direction: column; gap: 8px; }
+.start-list { margin-top: 8px; }
+.start-list summary { cursor: pointer; font-weight: 700; }
+.start-list ol {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px 12px;
+}
+.start-list li { display: flex; gap: 6px; align-items: baseline; min-width: 0; }
+.start-list li b { width: 1.6em; flex: none; color: var(--lake); }
+.start-list li span { display: flex; flex-direction: column; min-width: 0; }
+.start-list li strong, .start-list li em { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rank-no {
   width: 28px;
   flex: none;

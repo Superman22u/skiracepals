@@ -258,17 +258,18 @@ router.get(
       [id],
     );
     const history = await lastYearDetail(race.place, race.discipline, race.gender);
-    const starterIds =
+    const starterRows =
       Number(race.startCount) > 0
-        ? new Set(
-            (
-              await query<RowDataPacket & { skierId: number }>(
-                "SELECT skier_id AS skierId FROM race_starters WHERE race_id = ?",
-                [id],
-              )
-            ).map((row) => Number(row.skierId)),
+        ? await query<RowDataPacket & { skierId: number; name: string; nation: string; startOrder: number }>(
+            `SELECT s.id AS skierId, s.name, s.nation, rs.start_order AS startOrder
+             FROM race_starters rs
+             JOIN skiers s ON s.id = rs.skier_id
+             WHERE rs.race_id = ?
+             ORDER BY rs.start_order`,
+            [id],
           )
-        : null;
+        : [];
+    const starterIds = starterRows.length > 0 ? new Set(starterRows.map((row) => Number(row.skierId))) : null;
     const offListBets =
       user.isAdmin && starterIds
         ? groupAthletes(
@@ -311,6 +312,12 @@ router.get(
       raceDate,
       fisRaceId: race.fisRaceId == null ? null : Number(race.fisRaceId),
       hasStartList: Number(race.startCount) > 0,
+      starters: starterRows.map((row) => ({
+        skierId: Number(row.skierId),
+        name: row.name,
+        nation: row.nation,
+        startOrder: Number(row.startOrder),
+      })),
       bettingOpen,
       cancelled,
       closesAt: closesAtLabel(raceDate, race.place),
@@ -432,24 +439,29 @@ router.get(
       res.status(400).json({ error: "Race not found" });
       return;
     }
-    const skiers = await query<RowDataPacket & { id: number; name: string; nation: string; gender: "W" | "M" }>(
-      `SELECT id, name, nation, gender FROM skiers
-       WHERE active = 1 AND gender = ?
+    const skiers = await query<
+      RowDataPacket & { id: number; name: string; nation: string; gender: "W" | "M"; startOrder: number | null }
+    >(
+      `SELECT s.id, s.name, s.nation, s.gender, ${raceFilter == null ? "NULL" : "rs.start_order"} AS startOrder
+       FROM skiers s
+       ${raceFilter == null ? "" : "LEFT JOIN race_starters rs ON rs.skier_id = s.id AND rs.race_id = ?"}
+       WHERE s.active = 1 AND s.gender = ?
        ${
          raceFilter == null
            ? ""
            : `AND (
                 NOT EXISTS (SELECT 1 FROM race_starters WHERE race_id = ?)
-                OR id IN (SELECT skier_id FROM race_starters WHERE race_id = ?)
+                OR rs.skier_id IS NOT NULL
               )`
        }`,
-      raceFilter == null ? [gender.data] : [gender.data, raceFilter, raceFilter],
+      raceFilter == null ? [gender.data] : [raceFilter, gender.data, raceFilter],
     );
     const field = skiers.map((skier) => ({
       id: Number(skier.id),
       name: skier.name,
       nation: skier.nation,
       gender: skier.gender,
+      startOrder: skier.startOrder == null ? null : Number(skier.startOrder),
     }));
     if (!discipline.success) {
       field.sort((a, b) => a.name.localeCompare(b.name));
@@ -470,16 +482,24 @@ router.get(
        WHERE r.gender = ? AND r.discipline = ? AND rr.position BETWEEN 1 AND 5`,
       [gender.data, discipline.data],
     );
+    const ranked = rankField({
+      skiers: field,
+      lastYear: lastYear.map((finish) => ({
+        name: finish.name,
+        nation: finish.nation,
+        position: Number(finish.position),
+      })),
+      season: season.map((result) => ({ skierId: Number(result.skierId), position: Number(result.position) })),
+    });
+    const order = new Map(field.map((skier) => [skier.id, skier.startOrder]));
+    const inStartOrder = field.some((skier) => skier.startOrder != null);
     res.json(
-      rankField({
-        skiers: field,
-        lastYear: lastYear.map((finish) => ({
-          name: finish.name,
-          nation: finish.nation,
-          position: Number(finish.position),
-        })),
-        season: season.map((result) => ({ skierId: Number(result.skierId), position: Number(result.position) })),
-      }),
+      (inStartOrder
+        ? [...ranked].sort(
+            (a, b) => (order.get(a.id) ?? 9999) - (order.get(b.id) ?? 9999) || a.name.localeCompare(b.name),
+          )
+        : ranked
+      ).map((skier) => ({ ...skier, startOrder: order.get(skier.id) ?? null })),
     );
   }),
 );
