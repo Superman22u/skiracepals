@@ -143,6 +143,11 @@ const en = {
   seasonRanking: "Season ranking",
   rankingOverall: "Overall ranking",
   rankingRaces: "Races ranking",
+  rankingDisciplines: "Disciplines",
+  rankingTechnical: "Technical",
+  rankingSpeed: "Speed",
+  rankingDisciplineRule:
+    "Points are only from this discipline. Technical is slalom and giant slalom. Speed is super-G and downhill. All counts women and men together.",
   rankingRaceRule: "Each past race lists the pals who placed a bet on it. Points are for that race only.",
   noPastRaces: "No past races yet.",
   rankingNeedsGroup: "A group ranking is shown once you are in a group. The season ranking above is for everyone who has placed a bet.",
@@ -325,7 +330,7 @@ const en = {
   helpSettings:
     "In Settings you can choose an email reminder, a WhatsApp reminder, or both, 48 hours before a race and again 24 hours before, while you still have no bet. 24 hours before betting closes, a missing bet is filled with places 1 to 5 from the previous race in the same discipline. You can change it until betting closes. After betting closes, the extra setting fills a missing bet with the five best from that race who are on the start list.",
   helpGroups:
-    "A group is optional, and you can be in more than one. Only the creator can add or remove people, delete the group, or email it. The season ranking is for everyone who has placed a bet. A group ranking lists every member, including 0 points, and only those members see it. Races ranking lists each past race. Open one to see who scored on that race.",
+    "A group is optional, and you can be in more than one. Only the creator can add or remove people, delete the group, or email it. The season ranking is for everyone who has placed a bet. A group ranking lists every member, including 0 points, and only those members see it. Races ranking lists each past race. Open one to see who scored on that race. Disciplines lists each discipline, technical and speed, for everyone or for women or men.",
   helpComments: "Comments is one thread for everyone. New comments show up on their own. You can delete your own comment, and the administrator can delete any comment.",
   helpNews: "News is written in German and in English. Each language is shown when the site is in that language.",
 };
@@ -471,6 +476,11 @@ const de: { [K in keyof typeof en]: string } = {
   seasonRanking: "Saisonrangliste",
   rankingOverall: "Gesamtrangliste",
   rankingRaces: "Rennrangliste",
+  rankingDisciplines: "Disziplinen",
+  rankingTechnical: "Technik",
+  rankingSpeed: "Speed",
+  rankingDisciplineRule:
+    "Die Punkte gelten nur für diese Disziplin. Technik ist Slalom und Riesenslalom. Speed ist Super-G und Abfahrt. Alle zählt Frauen und Männer zusammen.",
   rankingRaceRule: "Jedes vergangene Rennen zeigt die Leute, die darauf getippt haben. Die Punkte gelten nur für dieses Rennen.",
   noPastRaces: "Noch keine vergangenen Rennen.",
   rankingNeedsGroup: "Eine Gruppenrangliste siehst du, sobald du in einer Gruppe bist. Die Saisonrangliste oben ist für alle, die einen Tipp abgegeben haben.",
@@ -654,7 +664,7 @@ const de: { [K in keyof typeof en]: string } = {
   helpSettings:
     "Unter Einstellungen kannst du eine E-Mail-Erinnerung, eine WhatsApp-Erinnerung oder beides wählen, 48 Stunden vor einem Rennen und noch einmal 24 Stunden vorher, solange kein Tipp da ist. 24 Stunden vor Tipp-Schluss wird ein fehlender Tipp mit Platz 1 bis 5 des vorherigen Rennens derselben Disziplin gefüllt. Du kannst ihn bis zum Tipp-Schluss ändern. Danach füllt die zusätzliche Einstellung einen fehlenden Tipp mit den fünf Besten dieses Rennens, die auf der Startliste stehen.",
   helpGroups:
-    "Eine Gruppe ist freiwillig, und du kannst in mehreren sein. Nur wer die Gruppe erstellt hat, kann Leute aufnehmen oder entfernen, die Gruppe löschen oder eine E-Mail schicken. Die Saisonrangliste ist für alle, die einen Tipp abgegeben haben. Eine Gruppenrangliste zeigt jedes Mitglied, auch mit 0 Punkten, und nur diese Mitglieder sehen sie. Die Rennrangliste zeigt jedes vergangene Rennen. Öffne eines, um zu sehen, wer dort Punkte hat.",
+    "Eine Gruppe ist freiwillig, und du kannst in mehreren sein. Nur wer die Gruppe erstellt hat, kann Leute aufnehmen oder entfernen, die Gruppe löschen oder eine E-Mail schicken. Die Saisonrangliste ist für alle, die einen Tipp abgegeben haben. Eine Gruppenrangliste zeigt jedes Mitglied, auch mit 0 Punkten, und nur diese Mitglieder sehen sie. Die Rennrangliste zeigt jedes vergangene Rennen. Öffne eines, um zu sehen, wer dort Punkte hat. Disziplinen zeigt jede Disziplin, Technik und Speed, für alle oder nur für Frauen oder Männer.",
   helpComments: "Kommentare sind ein Gespräch für alle. Neue Kommentare erscheinen von selbst. Den eigenen Kommentar kannst du löschen, die Verwaltung jeden.",
   helpNews: "Neuigkeiten gibt es auf Deutsch und auf Englisch. Angezeigt wird die Sprache, die auf der Seite gewählt ist.",
 };

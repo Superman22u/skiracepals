@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { isBettingOpen, zurichToday } from "./dates";
-import { rankPastRaces, rankUsers, scorePick, type PickScoreRow } from "./scoring";
+import { disciplineRankings, rankPastRaces, rankUsers, scorePick, type PickScoreRow } from "./scoring";
 
 test("exact rank scores 3 and a top-5 skier in the wrong rank scores 1", () => {
   assert.equal(scorePick(1, 1), 3);
@@ -62,6 +62,39 @@ test("a cancelled race has no ranking and no points", () => {
   assert.equal(boards[0].cancelled, true);
   assert.equal(boards[0].pending, false);
   assert.deepEqual(boards[0].rows, []);
+});
+
+test("discipline rankings keep slalom apart from speed, and women apart from men", () => {
+  const slalom = row(1, "ada", 1, 1, true);
+  const giant = { ...row(1, "ada", 1, 2, true), raceId: 2, discipline: "GS" };
+  const downhill = { ...row(2, "bea", 1, 1, true), raceId: 3, discipline: "DH", gender: "M" as const };
+  const mensSlalom = { ...row(2, "bea", 2, 2, true), raceId: 4, discipline: "SL", gender: "M" as const };
+  const cancelled = { ...row(3, "cio", 1, 1, true), raceId: 5, discipline: "SL", cancelled: true, hasResults: false };
+  const tables = disciplineRankings([slalom, giant, downhill, mensSlalom, cancelled]);
+  assert.deepEqual(
+    tables.SL.all.map((user) => [user.nickname, user.points]),
+    [
+      ["ada", 3],
+      ["bea", 3],
+    ],
+  );
+  assert.deepEqual(
+    tables.SL.W.map((user) => [user.nickname, user.points]),
+    [["ada", 3]],
+  );
+  assert.deepEqual(
+    tables.technical.all.map((user) => [user.nickname, user.points]),
+    [
+      ["ada", 4],
+      ["bea", 3],
+    ],
+  );
+  assert.deepEqual(
+    tables.speed.M.map((user) => [user.nickname, user.points]),
+    [["bea", 3]],
+  );
+  assert.deepEqual(tables.speed.W, []);
+  assert.deepEqual(tables.GS.M, []);
 });
 
 test("a group member with no bet is still ranked", () => {

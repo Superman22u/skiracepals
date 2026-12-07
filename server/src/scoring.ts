@@ -43,6 +43,36 @@ export type RaceScore = {
   cancelled: boolean;
 };
 
+export type RankingFocus = "DH" | "SG" | "GS" | "SL" | "technical" | "speed";
+export type RankingGender = "all" | "W" | "M";
+
+const TECHNICAL = new Set(["GS", "SL"]);
+const SPEED = new Set(["DH", "SG"]);
+
+/** Picks that count for one discipline ranking. A cancelled race is left out. */
+export function picksForRanking(picks: PickScoreRow[], focus: RankingFocus, gender: RankingGender): PickScoreRow[] {
+  return picks.filter((pick) => {
+    if (pick.cancelled) return false;
+    if (gender !== "all" && pick.gender !== gender) return false;
+    if (focus === "technical") return TECHNICAL.has(pick.discipline);
+    if (focus === "speed") return SPEED.has(pick.discipline);
+    return pick.discipline === focus;
+  });
+}
+
+export function disciplineRankings(
+  picks: PickScoreRow[],
+): Record<RankingFocus, Record<RankingGender, RankedUser[]>> {
+  const focuses: RankingFocus[] = ["DH", "SG", "GS", "SL", "technical", "speed"];
+  const genders: RankingGender[] = ["all", "W", "M"];
+  const tables = {} as Record<RankingFocus, Record<RankingGender, RankedUser[]>>;
+  for (const focus of focuses) {
+    tables[focus] = {} as Record<RankingGender, RankedUser[]>;
+    for (const gender of genders) tables[focus][gender] = rankUsers(picksForRanking(picks, focus, gender));
+  }
+  return tables;
+}
+
 export function rankUsers(rows: PickScoreRow[], include: { userId: number; nickname: string }[] = []): RankedUser[] {
   const map = new Map<number, RankedUser>();
   for (const member of include) {

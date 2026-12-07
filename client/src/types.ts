@@ -91,9 +91,13 @@ export type RankedRow = {
   topFive: number;
 };
 
+export type RankingFocus = Exclude<Discipline, "AC"> | "technical" | "speed";
+export type RankingGender = "all" | Gender;
+
 export type RankingResponse = {
   visible: boolean;
   rows: RankedRow[];
+  disciplines: Record<RankingFocus, Record<RankingGender, RankedRow[]>>;
   races: {
     raceId: number;
     place: string;

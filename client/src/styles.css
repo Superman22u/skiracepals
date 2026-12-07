@@ -166,6 +166,7 @@ button.card.race.on { background: #e5f6ee; border-color: #1f7a4d; }
 .chip { background: white; color: var(--ink); border: 1px solid var(--line); }
 .filters { display: flex; flex-wrap: wrap; gap: 8px; }
 .section-nav { display: flex; flex-wrap: wrap; gap: 8px; }
+.section-nav.line { flex-wrap: nowrap; }
 .section-nav button {
   border-radius: 999px;
   border: 1px solid var(--line);

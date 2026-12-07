@@ -4,9 +4,22 @@ import { api } from "../api";
 import { useAuth } from "../auth";
 import { formatRaceDate } from "../format";
 import { useI18n } from "../i18n";
-import type { RankedRow, RankingResponse } from "../types";
+import type { RankedRow, RankingFocus, RankingGender, RankingResponse } from "../types";
 
-type Section = "overall" | "races";
+type Section = "overall" | "races" | "disciplines";
+
+const fields: RankingGender[] = ["all", "W", "M"];
+const groups: RankingFocus[] = ["technical", "speed"];
+const disciplines: RankingFocus[] = ["SL", "GS", "SG", "DH"];
+
+const shownWith: Record<RankingFocus, RankingFocus[]> = {
+  speed: ["speed", "DH", "SG"],
+  technical: ["technical", "GS", "SL"],
+  DH: ["DH"],
+  SG: ["SG"],
+  GS: ["GS"],
+  SL: ["SL"],
+};
 
 export function RankingPage() {
   const { user } = useAuth();
@@ -15,6 +28,8 @@ export function RankingPage() {
   const [error, setError] = useState("");
   const [section, setSection] = useState<Section>("overall");
   const [raceId, setRaceId] = useState<number | null>(null);
+  const [focus, setFocus] = useState<RankingFocus>("speed");
+  const [field, setField] = useState<RankingGender>("all");
 
   useEffect(() => {
     api<RankingResponse>("/api/ranking")
@@ -33,6 +48,18 @@ export function RankingPage() {
         </button>
         <button type="button" className={section === "races" ? "on" : ""} aria-pressed={section === "races"} onClick={() => setSection("races")}>
           {t("rankingRaces")}
+        </button>
+        <button
+          type="button"
+          className={section === "disciplines" ? "on" : ""}
+          aria-pressed={section === "disciplines"}
+          onClick={() => {
+            setSection("disciplines");
+            setField("all");
+            setFocus("speed");
+          }}
+        >
+          {t("rankingDisciplines")}
         </button>
       </nav>
       {section === "overall" ? (
@@ -70,6 +97,50 @@ export function RankingPage() {
               ))}
             </section>
           ) : null}
+        </>
+      ) : section === "disciplines" ? (
+        <>
+          <p className="rule">{t("rankingDisciplineRule")}</p>
+          <nav className="section-nav line" aria-label={t("field")}>
+            {fields.map((gender) => (
+              <button
+                key={gender}
+                type="button"
+                className={field === gender ? "on" : ""}
+                aria-pressed={field === gender}
+                onClick={() => setField(gender)}
+              >
+                {gender === "all" ? t("all") : t(`gender_${gender}`)}
+              </button>
+            ))}
+          </nav>
+          <nav className="section-nav line" aria-label={t("rankingTechnical")}>
+            {groups.map((item) => (
+              <button
+                key={item}
+                type="button"
+                className={shownWith[focus].includes(item) ? "on" : ""}
+                aria-pressed={shownWith[focus].includes(item)}
+                onClick={() => setFocus(item)}
+              >
+                {focusLabel(item, t)}
+              </button>
+            ))}
+          </nav>
+          <nav className="section-nav line" aria-label={t("discipline")}>
+            {disciplines.map((item) => (
+              <button
+                key={item}
+                type="button"
+                className={shownWith[focus].includes(item) ? "on" : ""}
+                aria-pressed={shownWith[focus].includes(item)}
+                onClick={() => setFocus(item)}
+              >
+                {focusLabel(item, t)}
+              </button>
+            ))}
+          </nav>
+          <DisciplineTable focus={focus} field={field} board={board} me={user.id} />
         </>
       ) : (
         <>
@@ -116,6 +187,30 @@ export function RankingPage() {
       )}
     </div>
   );
+}
+
+function focusLabel(focus: RankingFocus, t: (key: string) => string): string {
+  if (focus === "technical") return t("rankingTechnical");
+  if (focus === "speed") return t("rankingSpeed");
+  return t(`discipline_${focus}`);
+}
+
+function DisciplineTable({
+  focus,
+  field,
+  board,
+  me,
+}: {
+  focus: RankingFocus;
+  field: RankingGender;
+  board: RankingResponse;
+  me: number;
+}) {
+  const { t } = useI18n();
+  const rows = board.disciplines[focus][field];
+  const who = field === "all" ? t("all") : t(`gender_${field}`);
+  if (rows.length === 0) return <p className="card empty">{t("nobodyBet")}</p>;
+  return <RankingTable caption={`${focusLabel(focus, t)} · ${who}`} rows={rows} me={me} />;
 }
 
 function RankingTable({ caption, rows, me }: { caption: string; rows: RankedRow[]; me: number }) {

@@ -12,7 +12,7 @@ import { loadGroups } from "../groups";
 import { asyncRoute, isDuplicate, readBody } from "../http";
 import { placeKey } from "../names";
 import { lastYearDetail, lastYearIndex, matchKey } from "../prior";
-import { rankPastRaces, rankUsers, scorePick } from "../scoring";
+import { disciplineRankings, rankPastRaces, rankUsers, scorePick } from "../scoring";
 import { leaderboard, myRaceScores } from "../scores";
 import { StartListError } from "../fis-live";
 import { listDueReminders } from "../reminders";
@@ -543,6 +543,7 @@ router.get(
       visible: true,
       rows: board.rows,
       races: rankPastRaces(board.picks, past),
+      disciplines: disciplineRankings(board.picks),
       groups: shown.map((group) => {
         const ids = new Set(group.members.map((member) => member.id));
         return {
