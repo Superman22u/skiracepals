@@ -33,6 +33,29 @@ export async function seedIfEmpty(): Promise<void> {
   }
 }
 
+/** Adds calendar races that are not stored yet. Races already in the database are left as they are. */
+export async function addMissingSeedRaces(): Promise<void> {
+  const existing = await query<RowDataPacket & { fisRaceId: number }>(
+    "SELECT fis_race_id AS fisRaceId FROM races WHERE fis_race_id IS NOT NULL",
+  );
+  const stored = new Set(existing.map((race) => Number(race.fisRaceId)));
+  const missing = seedRaces.filter((race) => !stored.has(race.fisRaceId));
+  if (missing.length === 0) return;
+  const placeholders = missing.map(() => "(?, ?, ?, ?, ?, ?)").join(",");
+  const params = missing.flatMap((race) => [
+    race.fisRaceId,
+    race.place,
+    race.discipline,
+    race.gender,
+    race.raceDate,
+    race.season,
+  ]);
+  await pool.query(
+    `INSERT INTO races (fis_race_id, place, discipline, gender, race_date, season) VALUES ${placeholders}`,
+    params,
+  );
+}
+
 export async function seedPriorIfEmpty(): Promise<void> {
   const existing = await query<CountRow>("SELECT COUNT(*) AS c FROM prior_races");
   if (Number(existing[0]?.c ?? 0) > 0) return;

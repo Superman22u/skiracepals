@@ -8,7 +8,7 @@ import { backfillStoredActivity } from "./activity";
 import { migrate } from "./db";
 import { authRouter } from "./routes/auth";
 import { catalogRouter } from "./routes/catalog";
-import { ensureAdmin, seedIfEmpty, seedPriorIfEmpty } from "./seed";
+import { addMissingSeedRaces, ensureAdmin, seedIfEmpty, seedPriorIfEmpty } from "./seed";
 import { fillDueBets } from "./bet-fill";
 import { applyPublishedStartLists } from "./start-lists";
 
@@ -45,6 +45,7 @@ try {
   await migrate();
   await backfillStoredActivity();
   await seedIfEmpty();
+  await addMissingSeedRaces();
   await seedPriorIfEmpty();
   await ensureAdmin();
   await applyPublishedStartLists();

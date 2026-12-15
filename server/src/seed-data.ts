@@ -1679,6 +1679,14 @@ export const seedRaces: SeedRace[] = [
     "season": 2027
   },
   {
+    "fisRaceId": 135921,
+    "place": "Val Gardena-Groeden Südtirol",
+    "discipline": "DH",
+    "gender": "M",
+    "raceDate": "2026-12-17",
+    "season": 2027
+  },
+  {
     "fisRaceId": 131604,
     "place": "St. Moritz",
     "discipline": "SG",
